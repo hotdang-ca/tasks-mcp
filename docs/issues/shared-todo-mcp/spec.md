@@ -40,10 +40,10 @@ Build a multi-tenant **Company** task management system consisting of a shared T
 18. As an **Owner**, I want to view, edit, assign, reassign, and soft-delete any **Task** in my **Company**, so that I have complete oversight of team work.
 19. As a **Manager**, I want to view **Tasks** assigned to other **Managers**, so that I can coordinate across management without accidentally altering their work.
 20. As a **Manager**, I want to view, edit, assign, reassign, and soft-delete **Tasks** assigned to **Users**, so that I can direct my team's work.
-21. As a **Manager**, I want to view, edit, and soft-delete my own **Tasks** (assigned to me or created by me), so that I can manage my own workload.
+21. As a **Manager**, I want to view and edit my own **Tasks** (assigned to me or created by me) and soft-delete **Tasks** I created, so that I can manage my own workload.
 22. As a **Manager**, I want **Owners'** **Tasks** to be hidden from me unless explicitly shared via a **Task Share**, so that leadership **Tasks** remain private.
 23. As a **Manager**, I want to be prevented from assigning or reassigning **Tasks** to an **Owner** or to another **Manager**, so that assignment respects **Role** boundaries.
-24. As a **User**, I want to view, edit, and soft-delete my own **Tasks** (assigned to me or created by me), so that I can track and complete my work.
+24. As a **User**, I want to view and edit my own **Tasks** (assigned to me or created by me) and soft-delete **Tasks** I created, so that I can track and complete my work.
 25. As a **User**, I want to have no visibility into other **Members'** **Tasks** unless granted via a **Task Share**, so that teammates' private **Tasks** remain confidential.
 26. As a **User**, I want to be restricted to creating **Tasks** assigned only to myself and prevented from reassigning **Tasks** to other **Members**, so that I cannot push work onto others.
 27. As the creator of a **Task**, I want to retain view and edit access to any **Task** I created even when assigned to another **Member**, so that I can follow up on work I initiated.

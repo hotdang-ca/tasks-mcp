@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { UpdateTaskInputSchema } from "@tasks-mcp/core";
+import type { UpdateTaskServiceInput } from "@tasks-mcp/core";
 import { authenticateRequest } from "@/lib/auth";
 import { getCoreContext } from "@/lib/core";
 import { readJsonBody, serviceErrorToResponse } from "@/lib/http";
@@ -42,17 +42,13 @@ export async function PATCH(
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const parsed = UpdateTaskInputSchema.safeParse(body);
-  if (!parsed.success) {
-    const message = parsed.error.issues
-      .map((issue) => issue.message)
-      .join("; ");
-    return NextResponse.json({ error: message }, { status: 400 });
-  }
-
   const { id } = await context.params;
   try {
-    const task = ctx.tasks.updateTask(member, id, parsed.data);
+    const task = ctx.tasks.updateTask(
+      member,
+      id,
+      body as UpdateTaskServiceInput,
+    );
     return NextResponse.json({ task }, { status: 200 });
   } catch (error) {
     return serviceErrorToResponse(error);

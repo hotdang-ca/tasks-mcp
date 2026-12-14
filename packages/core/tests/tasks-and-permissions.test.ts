@@ -249,6 +249,23 @@ describe("Core Service Seam: Task Visibility, Permissions & CRUD", () => {
       const daveUpdated = ctx.tasks.updateTask(dave, daveOwn.id, { status: "pending" });
       expect(daveUpdated.status).toBe("pending");
 
+      // User (Dave) CANNOT soft-delete a Task assigned to him that was created by a Manager
+      // (Implementation Decision: soft-delete is limited to creator, Owner, or Manager for User-assigned Tasks)
+      const managerCreatedForDave = ctx.tasks.createTask(bob, {
+        title: "Manager-created task for Dave",
+        assignedId: dave.id,
+      });
+      expect(ctx.tasks.getTask(dave, managerCreatedForDave.id).permissions.canSoftDelete).toBe(false);
+      expect(() => ctx.tasks.softDeleteTask(dave, managerCreatedForDave.id)).toThrow(/permission/i);
+
+      // Manager (Bob) CANNOT soft-delete a Task assigned to him that was created by an Owner
+      const ownerCreatedForBob = ctx.tasks.createTask(alice, {
+        title: "Owner-created task for Bob",
+        assignedId: bob.id,
+      });
+      expect(ctx.tasks.getTask(bob, ownerCreatedForBob.id).permissions.canSoftDelete).toBe(false);
+      expect(() => ctx.tasks.softDeleteTask(bob, ownerCreatedForBob.id)).toThrow(/permission/i);
+
       // User (Dave) has Task Share on Bob's task: can edit, cannot soft-delete
       const sharedBobTask = seeded.tasks.find((t) => t.title === "Run sprint retrospective")!;
       const daveEditedShared = ctx.tasks.updateTask(dave, sharedBobTask.id, {
@@ -257,7 +274,7 @@ describe("Core Service Seam: Task Visibility, Permissions & CRUD", () => {
       expect(daveEditedShared.status).toBe("completed");
       expect(() => ctx.tasks.softDeleteTask(dave, sharedBobTask.id)).toThrow(/permission/i);
 
-      // Soft-delete removes the task from active queries
+      // Soft-delete by creator removes the task from active queries
       ctx.tasks.softDeleteTask(dave, daveOwn.id);
       expect(() => ctx.tasks.getTask(alice, daveOwn.id)).toThrow(/not found/i);
       expect(ctx.tasks.listTasks(alice).tasks.some((t) => t.id === daveOwn.id)).toBe(false);

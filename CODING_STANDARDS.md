@@ -2,13 +2,13 @@
 
 Review-time judgement calls not enforced by TypeScript or `npm run check`. Read alongside `GLOSSARY.md` and `docs/adr/`.
 
-## API Authentication
+## API & Auth
 
-- Every route handler under `apps/web/src/app/api/` except `/api/auth/login` calls `authenticateRequest(request, ctx)` first and returns `401` when unauthenticated or soft-deleted.
-- Server Components read the current session via `getSessionMember()` in `apps/web/src/lib/server-auth.ts`.
+- Server Components read the current session via `getSessionMember()` in `apps/web/src/lib/server-auth.ts`. (API route auth via `authenticateRequest` is enforced automatically by `npm run check`.)
+- Let `packages/core` services own Zod input validation; API route handlers handle authentication, JSON body parsing, and `serviceErrorToResponse(error)`.
 
 ## Persistence & Domain Vocabulary
 
 - Domain, service, and repository types use `GLOSSARY.md` terms (for example `memberId`, `MemberRecord`, `TaskShareRecord`). Map database column names (such as `users` / `user_id`) exclusively inside the SQLite repository adapter.
 - Keep `packages/core/src/db/schema.ts` and `DDL_STATEMENTS` in `packages/core/src/db/client.ts` in lockstep whenever tables, columns, or indexes change.
-- Every query filters `deleted_at IS NULL` and scopes by `company_id`.
+- Every query filters `deleted_at IS NULL` and scopes by `company_id`. Historical lookups (`*IncludingDeleted`) may omit `deleted_at IS NULL` only for display or permission resolution on active records, and must still scope by `company_id`.

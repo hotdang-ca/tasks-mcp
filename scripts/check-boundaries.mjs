@@ -72,4 +72,44 @@ if (violations.length > 0) {
   process.exit(1);
 }
 
-console.log("Boundary check passed (ADR-0001).");
+// Enforce API route authentication: every route.ts under apps/web/src/app/api/
+// except auth/login/route.ts must call authenticateRequest in each exported HTTP handler.
+const API_DIR = path.join(ROOT, "apps", "web", "src", "app", "api");
+const PUBLIC_API_ROUTES = new Set([
+  path.join("apps", "web", "src", "app", "api", "auth", "login", "route.ts"),
+]);
+const HTTP_HANDLER_REGEX =
+  /export\s+(?:async\s+)?function\s+(GET|POST|PUT|PATCH|DELETE)\s*\(/g;
+
+const authViolations = [];
+for (const file of walk(API_DIR)) {
+  if (path.basename(file) !== "route.ts") continue;
+  const relFile = path.relative(ROOT, file);
+  if (PUBLIC_API_ROUTES.has(relFile)) continue;
+
+  const content = fs.readFileSync(file, "utf8");
+  const handlers = [...content.matchAll(HTTP_HANDLER_REGEX)];
+  if (handlers.length === 0) continue;
+
+  for (let i = 0; i < handlers.length; i++) {
+    const match = handlers[i];
+    const start = match.index;
+    const end = i + 1 < handlers.length ? handlers[i + 1].index : content.length;
+    const slice = content.slice(start, end);
+    if (!/authenticateRequest\s*\(/.test(slice)) {
+      authViolations.push(
+        `${relFile}: exported ${match[1]} handler must call authenticateRequest(request, ctx)`,
+      );
+    }
+  }
+}
+
+if (authViolations.length > 0) {
+  console.error("API auth check failed:");
+  for (const v of authViolations) {
+    console.error(`  - ${v}`);
+  }
+  process.exit(1);
+}
+
+console.log("Boundary and API auth checks passed (ADR-0001).");

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import {
-  CreateTaskInputSchema,
-  ListTasksFilterSchema,
+import type {
+  CreateTaskServiceInput,
+  ListTasksFilter,
 } from "@tasks-mcp/core";
 import { authenticateRequest } from "@/lib/auth";
 import { getCoreContext } from "@/lib/core";
@@ -15,22 +15,14 @@ export async function GET(request: Request): Promise<Response> {
   }
 
   const url = new URL(request.url);
-  const rawFilter = {
+  const filter = {
     bucket: url.searchParams.get("bucket") ?? undefined,
     status: url.searchParams.get("status") ?? undefined,
     memberId: url.searchParams.get("memberId") ?? undefined,
-  };
-
-  const parsedFilter = ListTasksFilterSchema.safeParse(rawFilter);
-  if (!parsedFilter.success) {
-    const message = parsedFilter.error.issues
-      .map((issue) => issue.message)
-      .join("; ");
-    return NextResponse.json({ error: message }, { status: 400 });
-  }
+  } as ListTasksFilter;
 
   try {
-    const result = ctx.tasks.listTasks(member, parsedFilter.data);
+    const result = ctx.tasks.listTasks(member, filter);
     return NextResponse.json(result, { status: 200 });
   } catch (error) {
     return serviceErrorToResponse(error);
@@ -49,16 +41,8 @@ export async function POST(request: Request): Promise<Response> {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const parsed = CreateTaskInputSchema.safeParse(body);
-  if (!parsed.success) {
-    const message = parsed.error.issues
-      .map((issue) => issue.message)
-      .join("; ");
-    return NextResponse.json({ error: message }, { status: 400 });
-  }
-
   try {
-    const task = ctx.tasks.createTask(member, parsed.data);
+    const task = ctx.tasks.createTask(member, body as CreateTaskServiceInput);
     return NextResponse.json({ task }, { status: 201 });
   } catch (error) {
     return serviceErrorToResponse(error);

@@ -14,7 +14,8 @@
     "typecheck": "npm run typecheck --workspace=@tasks-mcp/core && npm run typecheck --workspace=@tasks-mcp/mcp && npm run typecheck --workspace=@tasks-mcp/web",
     "test": "vitest run",
     "seed": "npm run seed --workspace=@tasks-mcp/core",
-    "seed:reset": "npm run seed:reset --workspace=@tasks-mcp/core"
+    "seed:reset": "npm run seed:reset --workspace=@tasks-mcp/core",
+    "prepare": "git config core.hooksPath .githooks"
   },
   "devDependencies": {
     "tsx": "^4.19.3",

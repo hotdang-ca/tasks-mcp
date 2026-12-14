@@ -96,7 +96,7 @@ export function canSoftDeleteTask(
   if (actor.role === "owner") {
     return true;
   }
-  if (actor.id === task.createdById || actor.id === task.assignedId) {
+  if (actor.id === task.createdById) {
     return true;
   }
   if (actor.role === "manager" && assigneeRole === "user") {

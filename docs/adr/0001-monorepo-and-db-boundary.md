@@ -1,0 +1,3 @@
+# Monorepo with dialect-agnostic repository boundary
+
+We use a TypeScript workspace monorepo (`packages/core`, `apps/web`, `apps/mcp`) with SQLite (WAL mode) via Drizzle ORM for zero-config local development, while isolating all queries behind repository modules in `packages/core` using text UUID primary keys, ISO-8601 timestamps, and soft-delete (`deleted_at`) columns. Because Drizzle uses separate schema builders for SQLite (`sqliteTable`) and PostgreSQL (`pgTable`), keeping business logic, Zod validation, and permission checks above this boundary ensures a future PostgreSQL migration only replaces the schema/driver adapter.

@@ -13,3 +13,12 @@ Default five-label triage vocabulary (`needs-triage`, `needs-info`, `ready-for-a
 ### Domain docs
 
 Single-context layout (`GLOSSARY.md` and `docs/adr/` at the repo root). See `docs/agents/domain.md`.
+
+## Ticket completion
+
+When you finish implementing and verifying a ticket, play an audible ding by running:
+
+```sh
+afplay docs/agents/linhmitto-bellding-254774.mp3
+```
+

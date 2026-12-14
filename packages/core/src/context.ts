@@ -4,6 +4,7 @@ import { systemClock, type Clock } from "./date.js";
 import { createSqliteRepositories } from "./repositories/sqlite.js";
 import type { Repositories } from "./repositories/types.js";
 import { createAuthService, type AuthService } from "./services/auth-service.js";
+import { createTaskService, type TaskService } from "./services/task-service.js";
 
 export interface CoreContextOptions {
   clock?: Clock;
@@ -13,6 +14,7 @@ export interface CoreContextOptions {
 export interface CoreContext {
   repositories: Repositories;
   auth: AuthService;
+  tasks: TaskService;
   clock: Clock;
   timeZone?: string;
   close: () => void;
@@ -30,10 +32,12 @@ export function createCoreContext(
   const dbHandle = createDatabase(dbPath);
   const repositories = createSqliteRepositories(dbHandle.db);
   const auth = createAuthService(repositories, clock);
+  const tasks = createTaskService(repositories, clock, options.timeZone);
 
   return {
     repositories,
     auth,
+    tasks,
     clock,
     timeZone: options.timeZone,
     close: () => dbHandle.close(),

@@ -60,6 +60,17 @@ export function createSqliteRepositories(db: DrizzleDatabase): Repositories {
           .get();
         return row ?? null;
       },
+      findByIdInCompanyIncludingDeleted(
+        id: string,
+        companyId: string,
+      ): MemberRecord | null {
+        const row = db
+          .select()
+          .from(users)
+          .where(and(eq(users.id, id), eq(users.companyId, companyId)))
+          .get();
+        return row ?? null;
+      },
       findByUsername(username: string): MemberRecord | null {
         const row = db
           .select()
@@ -81,6 +92,13 @@ export function createSqliteRepositories(db: DrizzleDatabase): Repositories {
           .select()
           .from(users)
           .where(and(eq(users.companyId, companyId), isNull(users.deletedAt)))
+          .all();
+      },
+      listByCompanyIncludingDeleted(companyId: string): MemberRecord[] {
+        return db
+          .select()
+          .from(users)
+          .where(eq(users.companyId, companyId))
           .all();
       },
       create(input): MemberRecord {
@@ -159,6 +177,20 @@ export function createSqliteRepositories(db: DrizzleDatabase): Repositories {
     },
 
     tasks: {
+      findById(id: string, companyId: string): TaskRecord | null {
+        const row = db
+          .select()
+          .from(tasks)
+          .where(
+            and(
+              eq(tasks.id, id),
+              eq(tasks.companyId, companyId),
+              isNull(tasks.deletedAt),
+            ),
+          )
+          .get();
+        return row ?? null;
+      },
       listByCompany(companyId: string): TaskRecord[] {
         return db
           .select()
@@ -173,6 +205,35 @@ export function createSqliteRepositories(db: DrizzleDatabase): Repositories {
         };
         db.insert(tasks).values(record).run();
         return record;
+      },
+      update(id: string, companyId: string, patch): TaskRecord | null {
+        const updated = db
+          .update(tasks)
+          .set(patch)
+          .where(
+            and(
+              eq(tasks.id, id),
+              eq(tasks.companyId, companyId),
+              isNull(tasks.deletedAt),
+            ),
+          )
+          .returning()
+          .get();
+        return updated ?? null;
+      },
+      softDelete(id: string, companyId: string, deletedAt: string): boolean {
+        const result = db
+          .update(tasks)
+          .set({ deletedAt })
+          .where(
+            and(
+              eq(tasks.id, id),
+              eq(tasks.companyId, companyId),
+              isNull(tasks.deletedAt),
+            ),
+          )
+          .run();
+        return result.changes > 0;
       },
       softDeleteAll(deletedAt: string): void {
         db.update(tasks)
@@ -189,6 +250,32 @@ export function createSqliteRepositories(db: DrizzleDatabase): Repositories {
           .from(taskShares)
           .where(and(eq(taskShares.taskId, taskId), isNull(taskShares.deletedAt)))
           .all();
+      },
+      listActiveByMember(memberId: string): TaskShareRecord[] {
+        return db
+          .select()
+          .from(taskShares)
+          .where(
+            and(
+              eq(taskShares.sharedWithId, memberId),
+              isNull(taskShares.deletedAt),
+            ),
+          )
+          .all();
+      },
+      hasActiveShare(taskId: string, memberId: string): boolean {
+        const row = db
+          .select({ id: taskShares.id })
+          .from(taskShares)
+          .where(
+            and(
+              eq(taskShares.taskId, taskId),
+              eq(taskShares.sharedWithId, memberId),
+              isNull(taskShares.deletedAt),
+            ),
+          )
+          .get();
+        return row !== undefined;
       },
       create(input): TaskShareRecord {
         const record: TaskShareRecord = {

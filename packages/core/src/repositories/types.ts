@@ -65,11 +65,25 @@ export interface CompanyRepository {
   softDeleteAll(deletedAt: string): void;
 }
 
+export interface UpdateTaskRecordPatch {
+  title?: string;
+  description?: string | null;
+  assignedId?: string;
+  status?: TaskStatus;
+  priority?: TaskPriority;
+  dueDate?: string | null;
+}
+
 export interface MemberRepository {
   findById(id: string): MemberRecord | null;
+  findByIdInCompanyIncludingDeleted(
+    id: string,
+    companyId: string,
+  ): MemberRecord | null;
   findByUsername(username: string): MemberRecord | null;
   findByApiKey(apiKey: string): MemberRecord | null;
   listByCompany(companyId: string): MemberRecord[];
+  listByCompanyIncludingDeleted(companyId: string): MemberRecord[];
   create(input: CreateMemberInput): MemberRecord;
   softDelete(id: string, deletedAt: string): void;
   softDeleteAll(deletedAt: string): void;
@@ -83,13 +97,22 @@ export interface SessionRepository {
 }
 
 export interface TaskRepository {
+  findById(id: string, companyId: string): TaskRecord | null;
   listByCompany(companyId: string): TaskRecord[];
   create(input: CreateTaskInput): TaskRecord;
+  update(
+    id: string,
+    companyId: string,
+    patch: UpdateTaskRecordPatch,
+  ): TaskRecord | null;
+  softDelete(id: string, companyId: string, deletedAt: string): boolean;
   softDeleteAll(deletedAt: string): void;
 }
 
 export interface TaskShareRepository {
   listByTask(taskId: string): TaskShareRecord[];
+  listActiveByMember(memberId: string): TaskShareRecord[];
+  hasActiveShare(taskId: string, memberId: string): boolean;
   create(input: CreateTaskShareInput): TaskShareRecord;
   softDeleteAll(deletedAt: string): void;
 }

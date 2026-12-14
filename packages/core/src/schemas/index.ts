@@ -29,6 +29,93 @@ export const LoginInputSchema = z.object({
 });
 export type LoginInput = z.infer<typeof LoginInputSchema>;
 
+export const TaskBucketSchema = z.enum(["all", "today", "overdue"]);
+export type TaskBucket = z.infer<typeof TaskBucketSchema>;
+
+export const ListTasksFilterSchema = z.object({
+  bucket: TaskBucketSchema.optional(),
+  status: TaskStatusSchema.optional(),
+  memberId: z.string().trim().min(1).optional(),
+});
+export type ListTasksFilter = z.infer<typeof ListTasksFilterSchema>;
+
+const OptionalDescriptionSchema = z
+  .string()
+  .trim()
+  .max(4000, "Description must be 4000 characters or fewer")
+  .transform((value) => (value === "" ? null : value))
+  .nullable()
+  .optional();
+
+export const CreateTaskInputSchema = z.object({
+  title: z
+    .string()
+    .trim()
+    .min(1, "Title is required")
+    .max(200, "Title must be 200 characters or fewer"),
+  description: OptionalDescriptionSchema,
+  assignedId: z.string().trim().min(1, "Assignee is required"),
+  status: TaskStatusSchema.optional(),
+  priority: TaskPrioritySchema.optional(),
+  dueDate: CalendarDateSchema.nullable().optional(),
+});
+export type CreateTaskServiceInput = z.input<typeof CreateTaskInputSchema>;
+
+export const UpdateTaskInputSchema = z
+  .object({
+    title: z
+      .string()
+      .trim()
+      .min(1, "Title is required")
+      .max(200, "Title must be 200 characters or fewer")
+      .optional(),
+    description: OptionalDescriptionSchema,
+    assignedId: z.string().trim().min(1, "Assignee is required").optional(),
+    status: TaskStatusSchema.optional(),
+    priority: TaskPrioritySchema.optional(),
+    dueDate: CalendarDateSchema.nullable().optional(),
+  })
+  .refine(
+    (value) => Object.values(value).some((field) => field !== undefined),
+    "At least one field must be provided to update a Task",
+  );
+export type UpdateTaskServiceInput = z.input<typeof UpdateTaskInputSchema>;
+
+export interface TaskMemberRef {
+  id: string;
+  name: string;
+  username: string;
+  role: Role;
+}
+
+export interface TaskPermissions {
+  canEdit: boolean;
+  canReassign: boolean;
+  canSoftDelete: boolean;
+}
+
+export interface TaskView {
+  id: string;
+  companyId: string;
+  title: string;
+  description: string | null;
+  status: TaskStatus;
+  priority: TaskPriority;
+  dueDate: string | null;
+  isOverdue: boolean;
+  isDueToday: boolean;
+  isSharedWithMe: boolean;
+  assignee: TaskMemberRef;
+  creator: TaskMemberRef;
+  createdAt: string;
+  permissions: TaskPermissions;
+}
+
+export interface ListTasksResult {
+  today: string;
+  tasks: TaskView[];
+}
+
 export interface Company {
   id: string;
   name: string;

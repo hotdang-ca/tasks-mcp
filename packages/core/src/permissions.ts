@@ -108,3 +108,26 @@ export function canSoftDeleteTask(
 export function canManageMembers(actor: AuthenticatedMember): boolean {
   return actor.role === "owner";
 }
+
+/**
+ * Returns true if `actor` has unrestricted Role-based visibility into all Tasks
+ * assigned to `targetMember` (without needing to be creator or hold a Task Share).
+ */
+export function canViewAllTasksForMember(
+  actor: AuthenticatedMember,
+  targetMember: AssignTarget,
+): boolean {
+  if (actor.companyId !== targetMember.companyId) {
+    return false;
+  }
+  if (actor.role === "owner" || actor.id === targetMember.id) {
+    return true;
+  }
+  if (
+    actor.role === "manager" &&
+    (targetMember.role === "manager" || targetMember.role === "user")
+  ) {
+    return true;
+  }
+  return false;
+}

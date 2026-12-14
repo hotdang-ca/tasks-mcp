@@ -9,7 +9,7 @@ import type {
   TaskStatus,
   TaskView,
 } from "@tasks-mcp/core";
-import { LogoutButton } from "./logout-button";
+import { AppNav } from "./app-nav";
 import { CreateTaskModal } from "./create-task-modal";
 import { TaskDetailDrawer } from "./task-detail-drawer";
 
@@ -150,6 +150,8 @@ export function TaskDashboard({
   return (
     <div className="min-h-screen bg-slate-50">
       <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
+        <AppNav member={member} />
+
         <header className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600">
@@ -176,7 +178,6 @@ export function TaskDashboard({
             >
               + New Task
             </button>
-            <LogoutButton />
           </div>
         </header>
 

@@ -60,6 +60,20 @@ export function createSqliteRepositories(db: DrizzleDatabase): Repositories {
           .get();
         return row ?? null;
       },
+      findByIdInCompany(id: string, companyId: string): MemberRecord | null {
+        const row = db
+          .select()
+          .from(users)
+          .where(
+            and(
+              eq(users.id, id),
+              eq(users.companyId, companyId),
+              isNull(users.deletedAt),
+            ),
+          )
+          .get();
+        return row ?? null;
+      },
       findByIdInCompanyIncludingDeleted(
         id: string,
         companyId: string,
@@ -109,11 +123,44 @@ export function createSqliteRepositories(db: DrizzleDatabase): Repositories {
         db.insert(users).values(record).run();
         return record;
       },
+      update(id: string, companyId: string, patch): MemberRecord | null {
+        const updated = db
+          .update(users)
+          .set(patch)
+          .where(
+            and(
+              eq(users.id, id),
+              eq(users.companyId, companyId),
+              isNull(users.deletedAt),
+            ),
+          )
+          .returning()
+          .get();
+        return updated ?? null;
+      },
       softDelete(id: string, deletedAt: string): void {
         db.update(users)
           .set({ deletedAt })
           .where(and(eq(users.id, id), isNull(users.deletedAt)))
           .run();
+      },
+      softDeleteInCompany(
+        id: string,
+        companyId: string,
+        deletedAt: string,
+      ): boolean {
+        const result = db
+          .update(users)
+          .set({ deletedAt })
+          .where(
+            and(
+              eq(users.id, id),
+              eq(users.companyId, companyId),
+              isNull(users.deletedAt),
+            ),
+          )
+          .run();
+        return result.changes > 0;
       },
       softDeleteAll(deletedAt: string): void {
         db.update(users)
@@ -166,6 +213,12 @@ export function createSqliteRepositories(db: DrizzleDatabase): Repositories {
         db.update(sessions)
           .set({ deletedAt })
           .where(and(eq(sessions.tokenHash, tokenHash), isNull(sessions.deletedAt)))
+          .run();
+      },
+      softDeleteByMemberId(memberId: string, deletedAt: string): void {
+        db.update(sessions)
+          .set({ deletedAt })
+          .where(and(eq(sessions.userId, memberId), isNull(sessions.deletedAt)))
           .run();
       },
       softDeleteAll(deletedAt: string): void {

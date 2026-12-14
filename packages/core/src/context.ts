@@ -4,6 +4,10 @@ import { systemClock, type Clock } from "./date.js";
 import { createSqliteRepositories } from "./repositories/sqlite.js";
 import type { Repositories } from "./repositories/types.js";
 import { createAuthService, type AuthService } from "./services/auth-service.js";
+import {
+  createMemberService,
+  type MemberService,
+} from "./services/member-service.js";
 import { createTaskService, type TaskService } from "./services/task-service.js";
 
 export interface CoreContextOptions {
@@ -14,6 +18,7 @@ export interface CoreContextOptions {
 export interface CoreContext {
   repositories: Repositories;
   auth: AuthService;
+  members: MemberService;
   tasks: TaskService;
   clock: Clock;
   timeZone?: string;
@@ -32,11 +37,13 @@ export function createCoreContext(
   const dbHandle = createDatabase(dbPath);
   const repositories = createSqliteRepositories(dbHandle.db);
   const auth = createAuthService(repositories, clock);
+  const members = createMemberService(repositories, clock);
   const tasks = createTaskService(repositories, clock, options.timeZone);
 
   return {
     repositories,
     auth,
+    members,
     tasks,
     clock,
     timeZone: options.timeZone,

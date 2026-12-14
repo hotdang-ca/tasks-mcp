@@ -104,3 +104,7 @@ export function canSoftDeleteTask(
   }
   return false;
 }
+
+export function canManageMembers(actor: AuthenticatedMember): boolean {
+  return actor.role === "owner";
+}

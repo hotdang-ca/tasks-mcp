@@ -74,8 +74,16 @@ export interface UpdateTaskRecordPatch {
   dueDate?: string | null;
 }
 
+export interface UpdateMemberRecordPatch {
+  name?: string;
+  role?: Role;
+  passwordHash?: string;
+  apiKey?: string;
+}
+
 export interface MemberRepository {
   findById(id: string): MemberRecord | null;
+  findByIdInCompany(id: string, companyId: string): MemberRecord | null;
   findByIdInCompanyIncludingDeleted(
     id: string,
     companyId: string,
@@ -85,7 +93,13 @@ export interface MemberRepository {
   listByCompany(companyId: string): MemberRecord[];
   listByCompanyIncludingDeleted(companyId: string): MemberRecord[];
   create(input: CreateMemberInput): MemberRecord;
+  update(
+    id: string,
+    companyId: string,
+    patch: UpdateMemberRecordPatch,
+  ): MemberRecord | null;
   softDelete(id: string, deletedAt: string): void;
+  softDeleteInCompany(id: string, companyId: string, deletedAt: string): boolean;
   softDeleteAll(deletedAt: string): void;
 }
 
@@ -93,6 +107,7 @@ export interface SessionRepository {
   findActiveByTokenHash(tokenHash: string, nowIso: string): SessionRecord | null;
   create(input: CreateSessionInput): SessionRecord;
   softDeleteByTokenHash(tokenHash: string, deletedAt: string): void;
+  softDeleteByMemberId(memberId: string, deletedAt: string): void;
   softDeleteAll(deletedAt: string): void;
 }
 

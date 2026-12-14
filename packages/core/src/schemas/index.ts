@@ -86,6 +86,69 @@ export const ShareTaskInputSchema = z.object({
 });
 export type ShareTaskServiceInput = z.input<typeof ShareTaskInputSchema>;
 
+function passwordSchema(label: string) {
+  return z
+    .string()
+    .min(8, `${label} must be at least 8 characters`)
+    .max(200, `${label} must be 200 characters or fewer`);
+}
+
+export const CreateMemberInputSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, "Name is required")
+    .max(120, "Name must be 120 characters or fewer"),
+  username: z
+    .string()
+    .trim()
+    .min(2, "Username must be at least 2 characters")
+    .max(64, "Username must be 64 characters or fewer")
+    .regex(
+      /^[a-zA-Z0-9._-]+$/,
+      "Username may only contain letters, numbers, dots, underscores, and hyphens",
+    ),
+  password: passwordSchema("Password"),
+  role: RoleSchema,
+});
+export type CreateMemberServiceInput = z.input<typeof CreateMemberInputSchema>;
+
+export const UpdateMemberInputSchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(1, "Name is required")
+      .max(120, "Name must be 120 characters or fewer")
+      .optional(),
+    role: RoleSchema.optional(),
+  })
+  .refine(
+    (value) => Object.values(value).some((field) => field !== undefined),
+    "At least one field must be provided to update a Member",
+  );
+export type UpdateMemberServiceInput = z.input<typeof UpdateMemberInputSchema>;
+
+export const ResetMemberPasswordInputSchema = z.object({
+  newPassword: passwordSchema("New password"),
+});
+export type ResetMemberPasswordServiceInput = z.input<
+  typeof ResetMemberPasswordInputSchema
+>;
+
+export interface RotateMemberApiKeyResult {
+  member: MemberSummary;
+  apiKey: string;
+}
+
+export const ChangeOwnPasswordInputSchema = z.object({
+  currentPassword: z.string().min(1, "Current password is required"),
+  newPassword: passwordSchema("New password"),
+});
+export type ChangeOwnPasswordServiceInput = z.input<
+  typeof ChangeOwnPasswordInputSchema
+>;
+
 export interface TaskShareView {
   id: string;
   taskId: string;

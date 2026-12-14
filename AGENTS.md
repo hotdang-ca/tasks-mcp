@@ -14,6 +14,12 @@ Default five-label triage vocabulary (`needs-triage`, `needs-info`, `ready-for-a
 
 Single-context layout (`GLOSSARY.md` and `docs/adr/` at the repo root). See `docs/agents/domain.md`.
 
+## Workflow
+
+- **Pre-review staging**: Before running `/code-review` on uncommitted work, stage untracked files with `git add -N` so `git diff` includes new files.
+- **Smoke testing**: When asked for a smoke test, provide a manual step-by-step checklist for the user to run unless they ask you to execute it.
+- **Modern Web Guidance**: Retrieve only targeted single guides needed for the task rather than broad multi-guide bundles.
+
 ## Ticket completion
 
 When you finish implementing and verifying a ticket, play an audible ding by running:

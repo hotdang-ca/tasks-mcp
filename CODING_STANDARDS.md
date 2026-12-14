@@ -4,8 +4,7 @@ Review-time judgement calls not enforced by TypeScript or `npm run check`. Read 
 
 ## API & Auth
 
-- Server Components read the current session via `getSessionMember()` in `apps/web/src/lib/server-auth.ts`. (API route auth via `authenticateRequest` is enforced automatically by `npm run check`.)
-- Let `packages/core` services own Zod input validation; API route handlers handle authentication, JSON body parsing, and `serviceErrorToResponse(error)`.
+- Let `packages/core` services own Zod input validation; API route handlers handle authentication, JSON body parsing, and `serviceErrorToResponse(error)`. (API `authenticateRequest` and page `getSessionMember` checks are enforced automatically by `npm run check`.)
 
 ## Persistence & Domain Vocabulary
 

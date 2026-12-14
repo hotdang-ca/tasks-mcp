@@ -112,4 +112,33 @@ if (authViolations.length > 0) {
   process.exit(1);
 }
 
-console.log("Boundary and API auth checks passed (ADR-0001).");
+// Enforce Server Component page authentication: every page.tsx under apps/web/src/app/
+// except login/page.tsx must call getSessionMember().
+const APP_DIR = path.join(ROOT, "apps", "web", "src", "app");
+const PUBLIC_PAGES = new Set([
+  path.join("apps", "web", "src", "app", "login", "page.tsx"),
+]);
+
+const pageAuthViolations = [];
+for (const file of walk(APP_DIR)) {
+  if (path.basename(file) !== "page.tsx") continue;
+  const relFile = path.relative(ROOT, file);
+  if (PUBLIC_PAGES.has(relFile)) continue;
+
+  const content = fs.readFileSync(file, "utf8");
+  if (!/getSessionMember\s*\(/.test(content)) {
+    pageAuthViolations.push(
+      `${relFile}: Server Component page must call getSessionMember()`,
+    );
+  }
+}
+
+if (pageAuthViolations.length > 0) {
+  console.error("Page auth check failed:");
+  for (const v of pageAuthViolations) {
+    console.error(`  - ${v}`);
+  }
+  process.exit(1);
+}
+
+console.log("Boundary and auth checks passed (ADR-0001).");

@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "tsx src/http.ts",
+    "start:http": "tsx src/http.ts",
+    "start:stdio": "tsx src/stdio.ts",
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit"
   },

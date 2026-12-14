@@ -11,3 +11,12 @@ export {
   type TodaySnapshot,
   type TodayTask,
 } from "./server.js";
+
+export {
+  createMcpHttpServer,
+  DEFAULT_MCP_HTTP_PATH,
+  DEFAULT_MCP_HTTP_PORT,
+  startMcpHttpServer,
+  type McpHttpServerOptions,
+  type RunningMcpHttpServer,
+} from "./http-server.js";

@@ -8,8 +8,11 @@
     "apps/*"
   ],
   "scripts": {
-    "dev": "npm run dev --workspace=@tasks-mcp/web",
-    "build": "npm run build --workspace=@tasks-mcp/core && npm run build --workspace=@tasks-mcp/mcp && npm run build --workspace=@tasks-mcp/web",
+    "dev": "node scripts/dev.mjs",
+    "dev:web": "npm run dev --workspace=@tasks-mcp/web",
+    "dev:mcp": "npm run dev --workspace=@tasks-mcp/mcp",
+    "dev:mcp:stdio": "npm run start:stdio --workspace=@tasks-mcp/mcp",
+    "build": "npm run typecheck && npm run build --workspace=@tasks-mcp/core && npm run build --workspace=@tasks-mcp/mcp && npm run build --workspace=@tasks-mcp/web",
     "check": "node scripts/check-boundaries.mjs && npm run typecheck",
     "typecheck": "npm run typecheck --workspace=@tasks-mcp/core && npm run typecheck --workspace=@tasks-mcp/mcp && npm run typecheck --workspace=@tasks-mcp/web",
     "test": "vitest run",

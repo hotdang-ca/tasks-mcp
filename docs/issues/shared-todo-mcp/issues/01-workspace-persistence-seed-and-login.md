@@ -4,11 +4,11 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Strict TypeScript pnpm workspace builds cleanly with shared Zod schemas and domain types exported from the core package
-- [ ] SQLite database initializes with WAL mode and `busy_timeout`, storing **Companies**, **Members**, sessions, **Tasks**, and **Task Shares** with text UUIDs, ISO-8601 timestamps, nullable `YYYY-MM-DD` due dates, and nullable `deleted_at` soft-delete timestamps behind repository interfaces
-- [ ] Seed script is idempotent, supports `--reset`, creates 1 **Company**, 5 **Members** (1 **Owner**, 2 **Managers**, 2 **Users**), 8 realistic **Tasks** (today, overdue, and completed using dates relative to the current date), and at least 1 **Task Share**, and prints dev usernames, passwords, and MCP API keys
-- [ ] A **Member** can sign in at `/login` with username and password (receiving an HTTP-only `SameSite=Lax` session cookie), view their authenticated identity via the auth API, and sign out (soft-deleting the session)
-- [ ] Authenticated API endpoints accept both the web session cookie and `Authorization: Bearer <api_key>`, and reject invalid credentials or soft-deleted **Members** with `401`
-- [ ] Vitest integration tests against a real in-memory SQLite database verify seeding, password hashing/verification, session login/logout, bearer API-key auth, and soft-deleted **Member** rejection
+- [x] Strict TypeScript pnpm workspace builds cleanly with shared Zod schemas and domain types exported from the core package
+- [x] SQLite database initializes with WAL mode and `busy_timeout`, storing **Companies**, **Members**, sessions, **Tasks**, and **Task Shares** with text UUIDs, ISO-8601 timestamps, nullable `YYYY-MM-DD` due dates, and nullable `deleted_at` soft-delete timestamps behind repository interfaces
+- [x] Seed script is idempotent, supports `--reset`, creates 1 **Company**, 5 **Members** (1 **Owner**, 2 **Managers**, 2 **Users**), 8 realistic **Tasks** (today, overdue, and completed using dates relative to the current date), and at least 1 **Task Share**, and prints dev usernames, passwords, and MCP API keys
+- [x] A **Member** can sign in at `/login` with username and password (receiving an HTTP-only `SameSite=Lax` session cookie), view their authenticated identity via the auth API, and sign out (soft-deleting the session)
+- [x] Authenticated API endpoints accept both the web session cookie and `Authorization: Bearer <api_key>`, and reject invalid credentials or soft-deleted **Members** with `401`
+- [x] Vitest integration tests against a real in-memory SQLite database verify seeding, password hashing/verification, session login/logout, bearer API-key auth, and soft-deleted **Member** rejection

@@ -1,0 +1,103 @@
+import type {
+  Company,
+  MemberRecord,
+  Role,
+  SessionRecord,
+  TaskPriority,
+  TaskRecord,
+  TaskShareRecord,
+  TaskStatus,
+} from "../schemas/index.js";
+
+export interface CreateCompanyInput {
+  id: string;
+  name: string;
+  createdAt: string;
+  createdBy: string | null;
+}
+
+export interface CreateMemberInput {
+  id: string;
+  companyId: string;
+  name: string;
+  username: string;
+  passwordHash: string;
+  role: Role;
+  apiKey: string;
+  createdAt: string;
+  createdBy: string | null;
+}
+
+export interface CreateSessionInput {
+  id: string;
+  memberId: string;
+  tokenHash: string;
+  expiresAt: string;
+  createdAt: string;
+}
+
+export interface CreateTaskInput {
+  id: string;
+  companyId: string;
+  title: string;
+  description: string | null;
+  assignedId: string;
+  createdById: string;
+  status: TaskStatus;
+  priority: TaskPriority;
+  dueDate: string | null;
+  createdAt: string;
+  createdBy: string;
+}
+
+export interface CreateTaskShareInput {
+  id: string;
+  taskId: string;
+  sharedWithId: string;
+  sharedById: string;
+  createdAt: string;
+}
+
+export interface CompanyRepository {
+  findById(id: string): Company | null;
+  findFirstActive(): Company | null;
+  create(input: CreateCompanyInput): Company;
+  softDeleteAll(deletedAt: string): void;
+}
+
+export interface MemberRepository {
+  findById(id: string): MemberRecord | null;
+  findByUsername(username: string): MemberRecord | null;
+  findByApiKey(apiKey: string): MemberRecord | null;
+  listByCompany(companyId: string): MemberRecord[];
+  create(input: CreateMemberInput): MemberRecord;
+  softDelete(id: string, deletedAt: string): void;
+  softDeleteAll(deletedAt: string): void;
+}
+
+export interface SessionRepository {
+  findActiveByTokenHash(tokenHash: string, nowIso: string): SessionRecord | null;
+  create(input: CreateSessionInput): SessionRecord;
+  softDeleteByTokenHash(tokenHash: string, deletedAt: string): void;
+  softDeleteAll(deletedAt: string): void;
+}
+
+export interface TaskRepository {
+  listByCompany(companyId: string): TaskRecord[];
+  create(input: CreateTaskInput): TaskRecord;
+  softDeleteAll(deletedAt: string): void;
+}
+
+export interface TaskShareRepository {
+  listByTask(taskId: string): TaskShareRecord[];
+  create(input: CreateTaskShareInput): TaskShareRecord;
+  softDeleteAll(deletedAt: string): void;
+}
+
+export interface Repositories {
+  companies: CompanyRepository;
+  members: MemberRepository;
+  sessions: SessionRepository;
+  tasks: TaskRepository;
+  taskShares: TaskShareRepository;
+}

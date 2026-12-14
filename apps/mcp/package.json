@@ -1,0 +1,16 @@
+{
+  "name": "@tasks-mcp/mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@tasks-mcp/core": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0"
+  }
+}

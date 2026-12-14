@@ -11,6 +11,14 @@ export default async function SettingsPage() {
 
   const ctx = getCoreContext();
   const initialApiKey = ctx.auth.getOwnApiKey(member);
+  const mcpHttpUrl =
+    process.env.MCP_PUBLIC_URL?.trim() || "http://localhost:3001/mcp";
 
-  return <AccountSettings member={member} initialApiKey={initialApiKey} />;
+  return (
+    <AccountSettings
+      member={member}
+      initialApiKey={initialApiKey}
+      mcpHttpUrl={mcpHttpUrl}
+    />
+  );
 }

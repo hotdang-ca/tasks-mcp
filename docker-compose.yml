@@ -1,0 +1,36 @@
+services:
+  web:
+    build: .
+    image: tasks-mcp:latest
+    restart: unless-stopped
+    environment:
+      TASKS_MODE: web
+      TASKS_DB_PATH: /data/tasks.db
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+      AUTO_SEED: ${AUTO_SEED:-false}
+      MCP_PUBLIC_URL: ${MCP_PUBLIC_URL:-http://localhost:3001/mcp}
+      TASKS_TIMEZONE: ${TASKS_TIMEZONE:-UTC}
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    volumes:
+      - tasks-data:/data
+
+  mcp:
+    build: .
+    image: tasks-mcp:latest
+    restart: unless-stopped
+    depends_on:
+      - web
+    environment:
+      TASKS_MODE: mcp
+      TASKS_DB_PATH: /data/tasks.db
+      MCP_PORT: "3001"
+      TASKS_TIMEZONE: ${TASKS_TIMEZONE:-UTC}
+    ports:
+      - "${MCP_PORT:-3001}:3001"
+    volumes:
+      - tasks-data:/data
+
+volumes:
+  tasks-data:

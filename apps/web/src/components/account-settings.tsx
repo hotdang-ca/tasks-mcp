@@ -8,11 +8,13 @@ import { ModalDialog } from "./modal-dialog";
 interface AccountSettingsProps {
   member: AuthenticatedMember;
   initialApiKey: string;
+  mcpHttpUrl?: string;
 }
 
 export function AccountSettings({
   member,
   initialApiKey,
+  mcpHttpUrl = "http://localhost:3001/mcp",
 }: AccountSettingsProps) {
   // Password change state
   const [currentPassword, setCurrentPassword] = useState("");
@@ -55,7 +57,7 @@ export function AccountSettings({
     {
       mcpServers: {
         "tasks-mcp": {
-          url: "http://localhost:3001/mcp",
+          url: mcpHttpUrl,
           headers: {
             Authorization: `Bearer ${apiKey}`,
           },

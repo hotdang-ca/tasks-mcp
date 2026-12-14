@@ -1,0 +1,15 @@
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+node_modules
+apps/*/node_modules
+packages/*/node_modules
+apps/web/.next
+data
+*.db
+*.db-wal
+*.db-shm
+.DS_Store
+coverage

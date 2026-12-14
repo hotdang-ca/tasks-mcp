@@ -17,6 +17,7 @@ Single-context layout (`GLOSSARY.md` and `docs/adr/` at the repo root). See `doc
 ## Workflow
 
 - **Pre-review staging**: Before running `/code-review` on uncommitted work, stage untracked files with `git add -N` so `git diff` includes new files.
+- **Search**: Prefer `git grep` over recursive `grep` so ignored build artifacts (such as `.next/`) are skipped.
 - **Smoke testing**: When asked for a smoke test, provide a manual step-by-step checklist for the user to run unless they ask you to execute it.
 - **Modern Web Guidance**: Retrieve only targeted single guides needed for the task rather than broad multi-guide bundles.
 

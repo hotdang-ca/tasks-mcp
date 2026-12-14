@@ -11,3 +11,7 @@
 - [ ] Streamable HTTP smoke test verifies an authenticated MCP client can list/read resources and call tools over HTTP while unauthenticated or revoked-key requests receive `401`
 - [ ] Root workspace scripts cleanly run database seeding (`seed` / `seed:reset`), full test suite (`test`), strict TypeScript typecheck & Next.js production build (`build`), and local dev servers (`dev`)
 - [ ] README covers prerequisites, local quickstart, seeded **Member** credentials, web app URLs, and copy-paste MCP client setup for both `stdio` and Streamable HTTP
+
+## Comments
+
+- Retro note (from Ticket 05): When documenting `@modelcontextprotocol/inspector` for `stdio` in `README.md`, pass `-e TASKS_API_KEY="<key>"` explicitly (Inspector does not forward arbitrary parent shell env vars).

@@ -5,6 +5,7 @@ Review-time judgement calls not enforced by TypeScript or `npm run check`. Read 
 ## API & Auth
 
 - Let `packages/core` services own Zod input validation; API route handlers handle authentication, JSON body parsing, and `serviceErrorToResponse(error)`. (API `authenticateRequest` and page `getSessionMember` checks are enforced automatically by `npm run check`.)
+- MCP tools use `.strict()` Zod object schemas (rejecting unknown keys), and MCP handlers re-validate the caller's API key on every request so soft-deleted Members and rotated keys are rejected immediately.
 
 ## Persistence & Domain Vocabulary
 

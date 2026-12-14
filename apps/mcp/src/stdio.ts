@@ -1,13 +1,6 @@
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { createCoreContext, resolveDefaultDbPath } from "@tasks-mcp/core";
 import { createTasksMcpServer, requireMcpApiKey } from "./server.js";
-
-const MCP_PACKAGE_DIR = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "..",
-);
 
 async function main(): Promise<void> {
   let apiKey: string;
@@ -20,7 +13,7 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
-  const dbPath = resolveDefaultDbPath(MCP_PACKAGE_DIR);
+  const dbPath = resolveDefaultDbPath();
   const ctx = createCoreContext(dbPath);
 
   let server;

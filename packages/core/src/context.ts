@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import path from "node:path";
 import { createDatabase } from "./db/client.js";
 import { systemClock, type Clock } from "./date.js";
@@ -26,7 +27,21 @@ export interface CoreContext {
 }
 
 export function resolveDefaultDbPath(cwd: string = process.cwd()): string {
-  return process.env.TASKS_DB_PATH ?? path.resolve(cwd, "../../data/tasks.db");
+  if (process.env.TASKS_DB_PATH) {
+    return process.env.TASKS_DB_PATH;
+  }
+
+  let dir = path.resolve(cwd);
+  for (let i = 0; i < 6; i++) {
+    if (fs.existsSync(path.join(dir, "packages", "core", "package.json"))) {
+      return path.join(dir, "data", "tasks.db");
+    }
+    const parent = path.dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+
+  return path.resolve(cwd, "data", "tasks.db");
 }
 
 export function createCoreContext(

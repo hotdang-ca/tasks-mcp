@@ -811,3 +811,187 @@ describe("MCP Protocol Seam — Prompt & Auth", () => {
     expect(stderr).toMatch(/TASKS_API_KEY/i);
   });
 });
+
+describe("MCP Protocol Seam — Sharing & Task Updates (Ticket 07)", () => {
+  it("share_task shares an editable Task case-insensitively, is idempotent, suggests valid names, and enforces edit permissions", async () => {
+    const { ctx, seeded } = setupSeededContext();
+    const aliceTask = seeded.tasks.find(
+      (t) => t.title === "Finalize Q1 board deck",
+    )!;
+    const carolTask = seeded.tasks.find(
+      (t) => t.title === "Publish incident postmortem",
+    )!;
+
+    const aliceConn = await connectAs(ctx, getMemberKey(seeded, "alice"));
+    const daveConn = await connectAs(ctx, getMemberKey(seeded, "dave"));
+    const bobConn = await connectAs(ctx, getMemberKey(seeded, "bob"));
+
+    try {
+      // Alice shares her Owner task with Dave (case-insensitive)
+      const sharedRes = await aliceConn.client.callTool({
+        name: "share_task",
+        arguments: {
+          task_id: aliceTask.id,
+          member_name: "dave user",
+        },
+      });
+      expect(sharedRes.isError).not.toBe(true);
+      const sharedPayload = JSON.parse(getTextFromToolResult(sharedRes)) as {
+        created: boolean;
+        share: { taskId: string; sharedWith: { name: string } };
+      };
+      expect(sharedPayload.created).toBe(true);
+      expect(sharedPayload.share.taskId).toBe(aliceTask.id);
+      expect(sharedPayload.share.sharedWith.name).toBe("Dave User");
+
+      // Re-sharing the same task with Dave is idempotent
+      const repeatRes = await aliceConn.client.callTool({
+        name: "share_task",
+        arguments: {
+          task_id: aliceTask.id,
+          member_name: "Dave User",
+        },
+      });
+      expect(repeatRes.isError).not.toBe(true);
+      const repeatPayload = JSON.parse(getTextFromToolResult(repeatRes)) as {
+        created: boolean;
+      };
+      expect(repeatPayload.created).toBe(false);
+
+      // Dave can now see Alice's shared task via get_tasks_by_member
+      const daveLookup = await daveConn.client.callTool({
+        name: "get_tasks_by_member",
+        arguments: { member_name: "Alice Owner" },
+      });
+      expect(daveLookup.isError).not.toBe(true);
+      const daveLookupData = JSON.parse(getTextFromToolResult(daveLookup)) as {
+        tasks: Array<{ id: string; isSharedWithMe: boolean }>;
+      };
+      expect(daveLookupData.tasks).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ id: aliceTask.id, isSharedWithMe: true }),
+        ]),
+      );
+
+      // Unknown member name returns LLM-friendly error listing active Members
+      const unknownRes = await aliceConn.client.callTool({
+        name: "share_task",
+        arguments: {
+          task_id: aliceTask.id,
+          member_name: "Ghost Person",
+        },
+      });
+      expect(unknownRes.isError).toBe(true);
+      expect(getTextFromToolResult(unknownRes)).toContain("Dave User");
+
+      // Bob (Manager) cannot share Carol's (peer Manager) view-only task
+      const forbiddenRes = await bobConn.client.callTool({
+        name: "share_task",
+        arguments: {
+          task_id: carolTask.id,
+          member_name: "Dave User",
+        },
+      });
+      expect(forbiddenRes.isError).toBe(true);
+      expect(getTextFromToolResult(forbiddenRes)).toMatch(/permission denied/i);
+    } finally {
+      await aliceConn.close();
+      await daveConn.close();
+      await bobConn.close();
+    }
+  });
+
+  it("update_task sets status to pending, appends/sets description, validates inputs, and enforces edit permissions", async () => {
+    const { ctx, seeded } = setupSeededContext();
+    const daveCompletedTask = seeded.tasks.find(
+      (t) => t.title === "Fix mobile navigation drawer overflow",
+    )!;
+    const carolTask = seeded.tasks.find(
+      (t) => t.title === "Publish incident postmortem",
+    )!;
+
+    const daveConn = await connectAs(ctx, getMemberKey(seeded, "dave"));
+    const bobConn = await connectAs(ctx, getMemberKey(seeded, "bob"));
+
+    try {
+      // Reset completed task back to pending AND append to its description
+      const updateRes = await daveConn.client.callTool({
+        name: "update_task",
+        arguments: {
+          task_id: daveCompletedTask.id,
+          status: "pending",
+          append_description: "Reopened after Safari iOS testing.",
+        },
+      });
+      expect(updateRes.isError).not.toBe(true);
+      const updated = JSON.parse(getTextFromToolResult(updateRes)) as {
+        task: { status: string; description: string };
+      };
+      expect(updated.task.status).toBe("pending");
+      expect(updated.task.description).toBe(
+        "Ensure drawer scrolls cleanly on small viewports.\nReopened after Safari iOS testing.",
+      );
+
+      // Replace description directly
+      const replaceRes = await daveConn.client.callTool({
+        name: "update_task",
+        arguments: {
+          task_id: daveCompletedTask.id,
+          description: "Fresh description only.",
+        },
+      });
+      expect(replaceRes.isError).not.toBe(true);
+      const replaced = JSON.parse(getTextFromToolResult(replaceRes)) as {
+        task: { description: string };
+      };
+      expect(replaced.task.description).toBe("Fresh description only.");
+
+      // Missing all update fields -> isError
+      const emptyRes = await daveConn.client.callTool({
+        name: "update_task",
+        arguments: { task_id: daveCompletedTask.id },
+      });
+      expect(emptyRes.isError).toBe(true);
+
+      // Supplying both description and append_description -> isError
+      const conflictRes = await daveConn.client.callTool({
+        name: "update_task",
+        arguments: {
+          task_id: daveCompletedTask.id,
+          description: "a",
+          append_description: "b",
+        },
+      });
+      expect(conflictRes.isError).toBe(true);
+
+      // Bob (Manager) cannot update Carol's (peer Manager) task
+      const forbiddenRes = await bobConn.client.callTool({
+        name: "update_task",
+        arguments: {
+          task_id: carolTask.id,
+          status: "pending",
+        },
+      });
+      expect(forbiddenRes.isError).toBe(true);
+      expect(getTextFromToolResult(forbiddenRes)).toMatch(/permission denied/i);
+
+      // add_task accepts optional description
+      const createdRes = await daveConn.client.callTool({
+        name: "add_task",
+        arguments: {
+          title: "Document deployment checklist",
+          assignee_name: "Dave User",
+          description: "Include Caddy and Nginx examples.",
+        },
+      });
+      expect(createdRes.isError).not.toBe(true);
+      const created = JSON.parse(getTextFromToolResult(createdRes)) as {
+        task: { description: string | null };
+      };
+      expect(created.task.description).toBe("Include Caddy and Nginx examples.");
+    } finally {
+      await daveConn.close();
+      await bobConn.close();
+    }
+  });
+});

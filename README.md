@@ -127,6 +127,8 @@ Once connected as any **Member**, try asking your AI assistant:
 - *"What tasks does Dave have?"* (calls `get_tasks_by_member`)
 - *"Add a high-priority task for Dave due today: Review release notes."* (calls `add_task`)
 - *"Mark that task complete."* (calls `complete_task`)
+- *"Set that task back to pending and add a note to its description: Waiting on QA sign-off."* (calls `update_task`)
+- *"Share that task with Eve."* (calls `share_task`)
 - *"Try assigning a task to Alice."* (as a **User** or **Manager**, demonstrates Role-enforced permission errors)
 
 ## Docker & Self-Hosting
@@ -252,10 +254,12 @@ Teams need lightweight task tracking that respects organizational boundaries wit
   - `todo://company/today` — today's **Tasks** (including completed **Tasks** due today) and overdue **Tasks**, grouped by **Member** and filtered by caller visibility.
   - `todo://company/members` — active **Company** **Members** and their **Roles** for LLM context.
 - **Tools** (strict Zod validation + LLM-friendly error messages)
-  - `add_task` (`title`, `assignee_name`, `due_date`, `priority`)
+  - `add_task` (`title`, `assignee_name`, `description?`, `due_date?`, `priority?`)
   - `complete_task` (`task_id`)
+  - `update_task` (`task_id`, `status?`, `description?`, `append_description?`)
+  - `share_task` (`task_id`, `member_name`)
   - `reassign_task` (`task_id`, `new_assignee_name`)
-  - `get_tasks_by_member` (`member_name`, `status_filter`)
+  - `get_tasks_by_member` (`member_name`, `status_filter?`)
 - **Prompts**
   - `morning_briefing` — fetches `todo://company/today` and guides the LLM to produce a concise, encouraging daily summary grouped by person, highlighting overdue and high-priority **Tasks**.
 
@@ -274,5 +278,5 @@ That way you can let an agent work in the background and hear a crisp *ding* the
 - [GLOSSARY.md](GLOSSARY.md) — canonical domain terminology
 - [AGENTS.md](AGENTS.md) — agent workflow conventions and ticket-completion ding
 - [Specification](docs/issues/shared-todo-mcp/spec.md) — full feature spec, user stories, and testing seams
-- [Implementation Tickets](docs/issues/shared-todo-mcp/issues/) — 6 vertical-slice tickets (all resolved)
+- [Implementation Tickets](docs/issues/shared-todo-mcp/issues/) — 7 vertical-slice tickets (all resolved)
 - [ADRs](docs/adr/) — architectural decision records

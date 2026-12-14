@@ -134,8 +134,10 @@ Build a multi-tenant **Company** task management system consisting of a shared T
   - `todo://company/today` — JSON payload containing `date`, `timezone`, and `members` (each with `id`, `name`, `role`, `today`, `overdue`).
   - `todo://company/members` — JSON payload containing `company` and active `members` (`id`, `name`, `role`).
 - **Tools** (strict Zod schemas, LLM-friendly `isError: true` responses on validation/lookup/permission failures):
-  - `add_task(title, assignee_name, due_date?, priority?)` — defaults `priority` to `'medium'`; resolves `assignee_name` case-insensitively and lists valid active **Member** names on mismatch.
+  - `add_task(title, assignee_name, description?, due_date?, priority?)` — defaults `priority` to `'medium'`; resolves `assignee_name` case-insensitively and lists valid active **Member** names on mismatch.
   - `complete_task(task_id)` — marks an editable **Task** `completed`.
+  - `update_task(task_id, status?, description?, append_description?)` — updates an editable **Task's** status (`pending`, `in_progress`, `completed`) and/or replaces or appends to its description.
+  - `share_task(task_id, member_name)` — shares an editable **Task** with another active **Company** **Member** (matched case-insensitively, listing valid names on mismatch), granting view and edit access via a **Task Share**.
   - `reassign_task(task_id, new_assignee_name)` — transfers an editable **Task** subject to the caller's assignment ceiling; lists valid **Member** names on mismatch.
   - `get_tasks_by_member(member_name, status_filter?)` — resolves `member_name` case-insensitively (listing valid names on mismatch), returns visible **Tasks** (including shared **Tasks**), and includes an explanatory note when visibility rules hide **Tasks** or no visible **Tasks** match.
 - **Prompts**:
@@ -154,7 +156,7 @@ Build a multi-tenant **Company** task management system consisting of a shared T
 - Self-serve **Company** signup or multi-**Company** membership for a single **Member**.
 - Native iOS/Android mobile applications (only the responsive mobile web UI and bearer-token-ready JSON API are built in v1).
 - Live PostgreSQL deployment and migrations (only the dialect-agnostic repository boundary and portable column types are built in v1).
-- Additional MCP tools beyond the four specified (`add_task`, `complete_task`, `reassign_task`, `get_tasks_by_member`) — sharing, editing descriptions/due dates, and soft-deleting remain web-app-only in v1.
+- Revoking **Task Shares**, editing due dates/titles/priorities, and soft-deleting **Tasks** remain web-app-only in v1.
 - View-only **Task Share** tiers (all **Task Shares** grant view + edit in v1).
 - Unassigned **Tasks**, subtasks, comments, file attachments, email notifications, or real-time WebSocket push updates.
 - Hard-deleting any entity or UI for restoring soft-deleted records.

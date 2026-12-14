@@ -235,6 +235,7 @@ function formatTaskForTool(task: TaskView) {
 const AddTaskInputSchema = z
   .object({
     title: z.string().trim().min(1, "Task title is required").max(200),
+    description: z.string().trim().max(2000).optional(),
     assignee_name: z.string().trim().min(1, "Assignee name is required"),
     due_date: CalendarDateSchema.optional(),
     priority: TaskPrioritySchema.optional().default("medium"),
@@ -244,6 +245,27 @@ const AddTaskInputSchema = z
 const CompleteTaskInputSchema = z
   .object({
     task_id: z.string().trim().min(1, "Task ID is required"),
+  })
+  .strict();
+
+const UpdateTaskMcpInputSchema = z
+  .object({
+    task_id: z.string().trim().min(1, "Task ID is required"),
+    status: TaskStatusSchema.optional(),
+    description: z.string().trim().max(2000).nullable().optional(),
+    append_description: z
+      .string()
+      .trim()
+      .min(1, "Text to append cannot be empty")
+      .max(2000)
+      .optional(),
+  })
+  .strict();
+
+const ShareTaskMcpInputSchema = z
+  .object({
+    task_id: z.string().trim().min(1, "Task ID is required"),
+    member_name: z.string().trim().min(1, "Member name is required"),
   })
   .strict();
 
@@ -346,10 +368,10 @@ export function createTasksMcpServer(
     {
       title: "Add Task",
       description:
-        "Create a new Task assigned to an active Company Member (matched case-insensitively), enforcing the caller's Role assignment ceiling.",
+        "Create a new Task assigned to an active Company Member (matched case-insensitively), with optional description, due date, and priority, enforcing the caller's Role assignment ceiling.",
       inputSchema: AddTaskInputSchema,
     },
-    async ({ title, assignee_name, due_date, priority }) =>
+    async ({ title, description, assignee_name, due_date, priority }) =>
       runTool("create Task", (actor) => {
         const resolved = resolveMemberByName(ctx, actor, assignee_name);
         if (!resolved.ok) {
@@ -358,6 +380,7 @@ export function createTasksMcpServer(
 
         const created = ctx.tasks.createTask(actor, {
           title,
+          description: description ?? null,
           assignedId: resolved.member.id,
           dueDate: due_date ?? null,
           priority,
@@ -385,6 +408,94 @@ export function createTasksMcpServer(
         return toolJsonResult({
           message: `Marked Task "${updated.title}" as completed.`,
           task: formatTaskForTool(updated),
+        });
+      }),
+  );
+
+  server.registerTool(
+    "update_task",
+    {
+      title: "Update Task",
+      description:
+        "Update an editable Task's status (pending, in_progress, or completed) and/or replace or append to its description, enforcing Role and Task Share edit permissions.",
+      inputSchema: UpdateTaskMcpInputSchema,
+    },
+    async ({ task_id, status, description, append_description }) =>
+      runTool("update Task", (actor) => {
+        if (
+          status === undefined &&
+          description === undefined &&
+          append_description === undefined
+        ) {
+          return toolErrorResult(
+            "Validation error while attempting to update Task: provide at least one of status, description, or append_description.",
+          );
+        }
+        if (description !== undefined && append_description !== undefined) {
+          return toolErrorResult(
+            "Validation error while attempting to update Task: provide either description or append_description, not both.",
+          );
+        }
+
+        let nextDescription = description;
+        if (append_description !== undefined) {
+          const existing = ctx.tasks.getTask(actor, task_id);
+          nextDescription = existing.description
+            ? `${existing.description}\n${append_description}`
+            : append_description;
+        }
+
+        const updated = ctx.tasks.updateTask(actor, task_id, {
+          ...(status !== undefined ? { status } : {}),
+          ...(nextDescription !== undefined
+            ? { description: nextDescription }
+            : {}),
+        });
+        return toolJsonResult({
+          message: `Updated Task "${updated.title}".`,
+          task: formatTaskForTool(updated),
+        });
+      }),
+  );
+
+  server.registerTool(
+    "share_task",
+    {
+      title: "Share Task",
+      description:
+        "Share an editable Task with another active Company Member (matched case-insensitively), granting them view and edit access via a Task Share.",
+      inputSchema: ShareTaskMcpInputSchema,
+    },
+    async ({ task_id, member_name }) =>
+      runTool("share Task", (actor) => {
+        const resolved = resolveMemberByName(ctx, actor, member_name);
+        if (!resolved.ok) {
+          return toolErrorResult(resolved.message);
+        }
+
+        const result = ctx.tasks.shareTask(actor, task_id, {
+          sharedWithId: resolved.member.id,
+        });
+        return toolJsonResult({
+          message: result.created
+            ? `Shared Task with ${result.share.sharedWith.name}.`
+            : `Task is already shared with ${result.share.sharedWith.name}.`,
+          created: result.created,
+          share: {
+            id: result.share.id,
+            taskId: result.share.taskId,
+            sharedWith: {
+              id: result.share.sharedWith.id,
+              name: result.share.sharedWith.name,
+              role: result.share.sharedWith.role,
+            },
+            sharedBy: {
+              id: result.share.sharedBy.id,
+              name: result.share.sharedBy.name,
+              role: result.share.sharedBy.role,
+            },
+            createdAt: result.share.createdAt,
+          },
         });
       }),
   );

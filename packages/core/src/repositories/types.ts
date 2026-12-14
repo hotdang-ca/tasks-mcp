@@ -112,8 +112,13 @@ export interface TaskRepository {
 export interface TaskShareRepository {
   listByTask(taskId: string): TaskShareRecord[];
   listActiveByMember(memberId: string): TaskShareRecord[];
+  findActiveByTaskAndMember(
+    taskId: string,
+    memberId: string,
+  ): TaskShareRecord | null;
   hasActiveShare(taskId: string, memberId: string): boolean;
   create(input: CreateTaskShareInput): TaskShareRecord;
+  softDelete(id: string, taskId: string, deletedAt: string): boolean;
   softDeleteAll(deletedAt: string): void;
 }
 

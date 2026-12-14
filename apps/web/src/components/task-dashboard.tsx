@@ -417,8 +417,8 @@ export function TaskDashboard({
                           )}
 
                           {task.isSharedWithMe ? (
-                            <span className="inline-flex items-center rounded-full bg-violet-100 px-2 py-0.5 font-medium text-violet-700">
-                              Shared
+                            <span className="inline-flex items-center rounded-full bg-violet-100 px-2.5 py-0.5 font-medium text-violet-700 ring-1 ring-inset ring-violet-200">
+                              Shared with you
                             </span>
                           ) : null}
 
@@ -448,10 +448,13 @@ export function TaskDashboard({
 
       <TaskDetailDrawer
         task={selectedTask}
+        currentMemberId={member.id}
+        companyMembers={companyMembers}
         onClose={() => setSelectedTask(null)}
         assignableMembers={assignableMembers}
         onUpdated={refreshCurrentView}
         onDeleted={refreshCurrentView}
+        onSharesChanged={refreshCurrentView}
       />
     </div>
   );

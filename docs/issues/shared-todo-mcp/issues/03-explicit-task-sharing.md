@@ -4,10 +4,10 @@
 
 **Blocked by:** 02: Task Dashboard, Role-Based Visibility & Task CRUD
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Any **Member** with edit permission on a **Task** can create a **Task Share** for another active **Member** in the same **Company** (idempotent if already actively shared) and revoke (soft-delete) an existing **Task Share**
-- [ ] A **Member** with view-only access (e.g., a **Manager** viewing another **Manager's** **Task**) or no access cannot create or revoke **Task Shares**
-- [ ] Holding an active **Task Share** overrides **Role**-based visibility and grants full view and edit access (including a **User** editing a **Manager's** or **Owner's** shared **Task**, and a **Manager** editing an **Owner's** shared **Task**), while revoking the **Task Share** immediately removes access
-- [ ] **Task** detail drawer displays active **Task Shares**, lets editors add or revoke shares via a **Company** **Member** picker, and badges shared **Tasks** clearly on the recipient's dashboard
-- [ ] Core Service and Web HTTP API Vitest suites verify **Task Share** grant, edit override, revoke, cross-**Company** share rejection, and unauthorized share attempt rejection
+- [x] Any **Member** with edit permission on a **Task** can create a **Task Share** for another active **Member** in the same **Company** (idempotent if already actively shared) and revoke (soft-delete) an existing **Task Share**
+- [x] A **Member** with view-only access (e.g., a **Manager** viewing another **Manager's** **Task**) or no access cannot create or revoke **Task Shares**
+- [x] Holding an active **Task Share** overrides **Role**-based visibility and grants full view and edit access (including a **User** editing a **Manager's** or **Owner's** shared **Task**, and a **Manager** editing an **Owner's** shared **Task**), while revoking the **Task Share** immediately removes access
+- [x] **Task** detail drawer displays active **Task Shares**, lets editors add or revoke shares via a **Company** **Member** picker, and badges shared **Tasks** clearly on the recipient's dashboard
+- [x] Core Service and Web HTTP API Vitest suites verify **Task Share** grant, edit override, revoke, cross-**Company** share rejection, and unauthorized share attempt rejection

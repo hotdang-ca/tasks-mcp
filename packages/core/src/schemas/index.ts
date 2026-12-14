@@ -81,6 +81,24 @@ export const UpdateTaskInputSchema = z
   );
 export type UpdateTaskServiceInput = z.input<typeof UpdateTaskInputSchema>;
 
+export const ShareTaskInputSchema = z.object({
+  sharedWithId: z.string().trim().min(1, "Recipient Member is required"),
+});
+export type ShareTaskServiceInput = z.input<typeof ShareTaskInputSchema>;
+
+export interface TaskShareView {
+  id: string;
+  taskId: string;
+  sharedWith: TaskMemberRef;
+  sharedBy: TaskMemberRef;
+  createdAt: string;
+}
+
+export interface ShareTaskResult {
+  share: TaskShareView;
+  created: boolean;
+}
+
 export interface TaskMemberRef {
   id: string;
   name: string;

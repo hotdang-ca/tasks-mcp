@@ -263,6 +263,23 @@ export function createSqliteRepositories(db: DrizzleDatabase): Repositories {
           )
           .all();
       },
+      findActiveByTaskAndMember(
+        taskId: string,
+        memberId: string,
+      ): TaskShareRecord | null {
+        const row = db
+          .select()
+          .from(taskShares)
+          .where(
+            and(
+              eq(taskShares.taskId, taskId),
+              eq(taskShares.sharedWithId, memberId),
+              isNull(taskShares.deletedAt),
+            ),
+          )
+          .get();
+        return row ?? null;
+      },
       hasActiveShare(taskId: string, memberId: string): boolean {
         const row = db
           .select({ id: taskShares.id })
@@ -284,6 +301,20 @@ export function createSqliteRepositories(db: DrizzleDatabase): Repositories {
         };
         db.insert(taskShares).values(record).run();
         return record;
+      },
+      softDelete(id: string, taskId: string, deletedAt: string): boolean {
+        const result = db
+          .update(taskShares)
+          .set({ deletedAt })
+          .where(
+            and(
+              eq(taskShares.id, id),
+              eq(taskShares.taskId, taskId),
+              isNull(taskShares.deletedAt),
+            ),
+          )
+          .run();
+        return result.changes > 0;
       },
       softDeleteAll(deletedAt: string): void {
         db.update(taskShares)

@@ -8,23 +8,31 @@ import type {
   TaskView,
 } from "@tasks-mcp/core";
 import { ModalDialog } from "./modal-dialog";
+import { TaskSharesSection } from "./task-shares-section";
 
 interface TaskDetailDrawerProps {
   task: TaskView | null;
+  currentMemberId: string;
+  companyMembers: MemberSummary[];
   onClose: () => void;
   assignableMembers: MemberSummary[];
   onUpdated: (task: TaskView) => void;
   onDeleted: (taskId: string) => void;
+  onSharesChanged?: () => void;
 }
 
 export function TaskDetailDrawer({
   task,
+  currentMemberId,
+  companyMembers,
   onClose,
   assignableMembers,
   onUpdated,
   onDeleted,
+  onSharesChanged,
 }: TaskDetailDrawerProps) {
   const titleId = useId();
+  const formId = useId();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [status, setStatus] = useState<TaskStatus>("pending");
@@ -185,12 +193,13 @@ export function TaskDetailDrawer({
             </button>
           </div>
 
-          <form
-            onSubmit={handleSave}
-            aria-labelledby={titleId}
-            className="flex flex-1 flex-col overflow-y-auto px-6 py-5"
-          >
-            <div className="space-y-4">
+          <div className="flex flex-1 flex-col overflow-y-auto px-6 py-5">
+            <form
+              id={formId}
+              onSubmit={handleSave}
+              aria-labelledby={titleId}
+              className="space-y-4"
+            >
               <div>
                 <label
                   htmlFor="detail-task-title"
@@ -327,7 +336,16 @@ export function TaskDetailDrawer({
                   </p>
                 ) : null}
               </div>
-            </div>
+            </form>
+
+            <TaskSharesSection
+              taskId={task.id}
+              canEdit={canEdit}
+              currentMemberId={currentMemberId}
+              companyMembers={companyMembers}
+              onSharesChanged={onSharesChanged}
+              onSelfShareRevoked={onClose}
+            />
 
             <div className="mt-auto space-y-4 border-t border-slate-200 pt-4">
               {canSoftDelete ? (
@@ -379,6 +397,7 @@ export function TaskDetailDrawer({
                 {canEdit ? (
                   <button
                     type="submit"
+                    form={formId}
                     disabled={saving}
                     className="min-h-11 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-500 disabled:opacity-60"
                   >
@@ -387,7 +406,7 @@ export function TaskDetailDrawer({
                 ) : null}
               </div>
             </div>
-          </form>
+          </div>
         </>
       ) : null}
     </ModalDialog>

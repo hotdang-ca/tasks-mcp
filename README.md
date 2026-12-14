@@ -14,7 +14,7 @@ Teams need lightweight task tracking that respects organizational boundaries wit
 
 ## Architecture & Tech Stack
 
-- **Monorepo**: Strict-mode TypeScript pnpm workspace (`packages/core`, `apps/web`, `apps/mcp`) sharing Zod schemas, domain types, and a centralized permission engine ([ADR-0001](docs/adr/0001-monorepo-and-db-boundary.md)).
+- **Monorepo**: Strict-mode TypeScript npm workspace (`packages/core`, `apps/web`, `apps/mcp`) sharing Zod schemas, domain types, and a centralized permission engine ([ADR-0001](docs/adr/0001-monorepo-and-db-boundary.md)).
 - **Database**: SQLite (WAL mode) via Drizzle ORM behind a dialect-agnostic repository boundary with text UUIDs and ISO-8601 timestamps, structured for a clean migration to PostgreSQL later.
 - **Web App**: Next.js (App Router) + Tailwind CSS with responsive desktop and mobile web views (`/login`, `/`, `/team`, `/settings`) backed by a JSON REST API (`/api/*`) supporting both HTTP-only session cookies and `Authorization: Bearer <api_key>` for a future native mobile app.
 - **MCP Server**: Standalone Node server using `@modelcontextprotocol/sdk` supporting both `stdio` (local clients via `TASKS_API_KEY`) and Streamable HTTP (`Authorization: Bearer <api_key>`) ([ADR-0002](docs/adr/0002-standalone-mcp-server.md)).

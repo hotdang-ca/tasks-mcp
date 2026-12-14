@@ -85,7 +85,7 @@ Build a multi-tenant **Company** task management system consisting of a shared T
 
 ### Monorepo & Architecture (ADR-0001, ADR-0002)
 
-- Organize the repository as a strict-mode TypeScript pnpm workspace with three packages:
+- Organize the repository as a strict-mode TypeScript npm workspace with three packages:
   - **Core package**: Drizzle ORM SQLite schema, database connection (WAL mode), dialect-agnostic repository layer, Zod validation schemas, password/API-key auth utilities, domain permission engine, service layer, and database seed runner.
   - **Web app**: Next.js (App Router) with Tailwind CSS serving both the responsive UI (`/login`, `/`, `/team`, `/settings`) and the JSON REST API (`/api/*`).
   - **MCP server**: Standalone Node process built with `@modelcontextprotocol/sdk` supporting two entrypoints — `stdio` and Streamable HTTP (default port `3001`, endpoint `/mcp`) — sharing the core package and the same SQLite database file as the web app.
